@@ -242,3 +242,16 @@ def test_init_run_all_project_checks(isolated_env, capsys):
         f"stderr: {test_exec.stderr}"
     )
 
+
+
+def test_init_local_settings_defer_post_hooks(isolated_env):
+    """settings.local.py must defer post hooks like every other settings file."""
+    tmp_path, _ = isolated_env
+
+    with pytest.raises(SystemExit) as exc_info:
+        app(["init"])
+
+    assert exc_info.value.code == 0
+
+    settings = (tmp_path / tmp_path.name / "settings.py").read_text()
+    assert "DYNACONF.load_file(dev_file, run_hooks=False)" in settings
