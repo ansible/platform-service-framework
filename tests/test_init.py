@@ -255,3 +255,17 @@ def test_init_local_settings_defer_post_hooks(isolated_env):
 
     settings = (tmp_path / tmp_path.name / "settings.py").read_text()
     assert "DYNACONF.load_file(dev_file, run_hooks=False)" in settings
+
+
+def test_init_uses_compatible_dynaconf_post_hook_storage(isolated_env):
+    """The generated loader supports Dynaconf 3.2 and 3.3 hook storage."""
+    tmp_path, _ = isolated_env
+
+    with pytest.raises(SystemExit) as exc_info:
+        app(["init"])
+
+    assert exc_info.value.code == 0
+
+    settings = (tmp_path / tmp_path.name / "settings.py").read_text()
+    assert '_post_hooks = getattr(DYNACONF, "_post_hooks", None)' in settings
+    assert '"post_hooks",' in settings
