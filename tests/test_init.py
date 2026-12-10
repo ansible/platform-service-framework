@@ -267,5 +267,6 @@ def test_init_uses_compatible_dynaconf_post_hook_storage(isolated_env):
     assert exc_info.value.code == 0
 
     settings = (tmp_path / tmp_path.name / "settings.py").read_text()
+    assert "Register applications in a settings" in settings
     assert '_post_hooks = getattr(DYNACONF, "_post_hooks", None)' in settings
     assert '"post_hooks",' in settings
