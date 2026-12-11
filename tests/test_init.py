@@ -237,9 +237,9 @@ def test_init_run_all_project_checks(isolated_env, capsys):
         text=True,
     )
     assert checks_exec.returncode == 0, (
-        f"poe check failed with exit code {test_exec.returncode}\n"
-        f"stdout: {test_exec.stdout}\n"
-        f"stderr: {test_exec.stderr}"
+        f"poe check failed with exit code {checks_exec.returncode}\n"
+        f"stdout: {checks_exec.stdout}\n"
+        f"stderr: {checks_exec.stderr}"
     )
 
 
