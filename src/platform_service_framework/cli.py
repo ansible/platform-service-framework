@@ -387,12 +387,16 @@ This commit applies updates from templates/core.
         sys.exit(1)
 
 
-_ACTION_PIN_RE = re.compile(r"(uses:\s+\S+)@\S+", re.MULTILINE)
+_ACTION_PIN_RE = re.compile(
+    r"^([ \t]*(?:- )?uses:[ \t]+[\w.-]+/[\w./-]+@)[0-9a-fA-F]{40}"
+    r"(?:[ \t]+#[ \t]+v?\d+(?:\.\d+){0,2}(?=[ \t]*$))?(?=[ \t]+#|[ \t]*$)",
+    re.MULTILINE,
+)
 
 
 def _normalize_action_pins(content: str) -> str:
-    """Remove GitHub Action revisions when comparing managed workflows."""
-    return _ACTION_PIN_RE.sub(r"\1", content)
+    """Canonicalize full action SHAs and their Dependabot version comments."""
+    return _ACTION_PIN_RE.sub(lambda match: match[1] + "0" * 40, content)
 
 
 def _is_only_action_pin_change(destination: Path, file_path: str, copier_answers: dict) -> bool:
