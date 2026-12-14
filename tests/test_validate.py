@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from platform_service_framework.cli import app
+from platform_service_framework.cli import _normalize_action_pins, app
 
 
 def test_validate_empty_project(isolated_env, capsys):
@@ -118,12 +118,30 @@ def test_validate_allows_action_sha_updates(isolated_env, capsys):
 
     workflow = tmp_path / ".github" / "workflows" / "framework-validation.yml"
     content = workflow.read_text()
-    replacement = r"\1@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    workflow.write_text(re.sub(r"(uses:\s+\S+)@\S+", replacement, content).rstrip("\n"))
+    updated, count = re.subn(
+        r"(uses: astral-sh/setup-uv@)[0-9a-f]{40} # v[\d.]+",
+        r"\g<1>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v99.0.0",
+        content,
+    )
+    assert count == 1
+    workflow.write_text(updated.rstrip("\n"))
 
     with pytest.raises(SystemExit) as exc_info:
         app(["validate"])
     assert exc_info.value.code == 0
+
+
+@pytest.mark.parametrize("change", [
+    "uses: other/setup-uv@{sha} # v10.4.2",
+    "uses: astral-sh/setup-uv@main # v10.4.2",
+    "uses: astral-sh/setup-uv@{sha} # custom note",
+    "uses: astral-sh/setup-uv@{sha} # v10.4.2\n  with: {{}}",
+])
+def test_action_pin_normalization_preserves_other_changes(change):
+    sha = "a" * 40
+    original = f"uses: astral-sh/setup-uv@{sha} # v10.0.1"
+    assert _normalize_action_pins(original) != _normalize_action_pins(change.format(sha=sha))
+
 
 def test_validate_protected_file_deletion(isolated_env, capsys):
     """Test validate on an initialized project."""
