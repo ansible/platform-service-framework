@@ -20,7 +20,5 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
       - name: Validate framework
-        run: |
-          BRANCH="${{ github.event.pull_request.base.ref || github.ref_name }}"
-          ORG="${{ github.event.pull_request.base.repo.owner.login || github.repository_owner }}"
-          uvx --refresh git+https://github.com/${ORG}/platform-service-framework@${BRANCH} validate
+        # The CLI validates against the template revision recorded in .copier-answers.yml.
+        run: uvx --refresh git+https://github.com/ansible/platform-service-framework@devel validate
